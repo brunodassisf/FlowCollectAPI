@@ -1,0 +1,23 @@
+services:
+  redis:
+    image: redis:alpine
+    container_name: flow_redis
+    ports:
+      - "6379:6379"
+    restart: always
+
+  server:
+    build: . # Ele vai procurar um arquivo 'Dockerfile' na raiz
+    container_name: flow_api
+    tty: true           
+    stdin_open: true
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app # Sincroniza sua pasta local com a pasta do container
+      - /app/node_modules # Evita que o container sobrescreva seus pacotes locais
+    environment:
+      - REDIS_URL=redis://redis:6379 # Note que aqui usamos o nome do serviço 'redis'
+    depends_on:
+      - redis
+    command: npm run dev # Executa o tsx watch dentro do docker
